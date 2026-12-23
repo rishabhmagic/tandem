@@ -227,7 +227,7 @@
   const datalist = () => `<datalist id="sugg">${suggestions().map(s => `<option value="${esc(s)}">`).join('')}</datalist>`;
 
   function home() {
-    const imp = openItems('important'), dated = datedLists(), lists = plainLists();
+    const imp = openItems('important'), impDone = doneItems('important'), recent = impDone.filter(i => (i.doneAt || 0) > now() - 864e5).slice(0, 5), dated = datedLists(), lists = plainLists();
     const datedTiles = dated.map(l => { const n = openItems(l.id).length, isToday = l.date === today();
       return `<li><a class="tile" href="#/list/${l.id}"><span class="date${isToday ? ' today' : ''}"><b>${parseYmd(l.date).getDate()}</b><small>${esc(dayName(l.date))}</small></span>
         <span class="t-main"><strong>${esc(l.title)}</strong><span>${l.date < today() ? 'Past, ' : ''}${esc(parseYmd(l.date).toLocaleDateString(undefined, { month: 'long' }))}</span></span>
@@ -238,7 +238,8 @@
       <section class="note" aria-labelledby="imp-h">
         <div class="sec" style="margin:0"><h2 id="imp-h">Important</h2><a class="link" href="#/important">Open</a></div>
         <p class="muted">Pinned for both of you.</p>
-        ${imp.length ? `<ul class="items">${imp.map(i => itemRow(i, true)).join('')}</ul>` : `<p class="empty-line">Nothing urgent. Add what neither of you should forget.</p>`}
+        ${imp.length || recent.length ? `<ul class="items">${imp.map(i => itemRow(i, true)).join('')}${recent.map(i => itemRow(i, true)).join('')}</ul>` : `<p class="empty-line">Nothing urgent. Add what neither of you should forget.</p>`}
+        ${impDone.length > recent.length ? `<p style="margin-top:var(--space-xs)"><a class="link" href="#/important">See all ${impDone.length} done</a></p>` : ''}
         ${addForm('important', 'Add something important')}
       </section>
 
