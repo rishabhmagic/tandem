@@ -58,6 +58,14 @@
   (() => { const r = getJ('tandem:device'); if (!token && r && r.exp > now()) { token = r.t; who = r.w; ss.setItem('tandem:token', token); ss.setItem('tandem:who', who); } else if (r && r.exp <= now()) ls.removeItem('tandem:device'); })();
   const nameOf = k => (doc.people[k] && doc.people[k].name) || (k === 'a' ? 'Person 1' : 'Person 2');
   const initial = k => esc(nameOf(k).trim().charAt(0).toUpperCase() || '?');
+  function when(t) {
+    if (!t) return '';
+    const d = new Date(t), time = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    const day = ymd(d);
+    if (day === today()) return `at ${time}`;
+    if (day === addDays(today(), -1)) return `yesterday at ${time}`;
+    return `on ${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+  }
   const av = (k, sm) => k ? `<span class="av ${k === 'b' ? 'b' : 'a'}${sm ? ' sm' : ''}" aria-hidden="true">${initial(k)}</span>` : '';
 
   /* ---------- crypto ---------- */
@@ -206,6 +214,8 @@
 
   /* ---------- views ---------- */
   let ui = { newList: false, newKind: 'dated', menu: false };
+  const openBox = new Set();
+  document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details[data-box]')) d.open ? openBox.add(d.dataset.box) : openBox.delete(d.dataset.box); }, true);
   function renderBar() {
     $bar.innerHTML = `<a class="wordmark" href="#/">Tandem</a>` + (token
       ? `<span class="sync" data-s="${syncState}">${SYNC_LABEL[syncState] || ''}</span><a class="who" href="#/settings" aria-label="Signed in as ${esc(nameOf(who))}. Settings">${av(who)}${esc(nameOf(who))}</a>`
@@ -214,7 +224,7 @@
   const itemRow = (i, inNote) => `<li class="${i.done ? 'done' : ''}">
       <button class="chk" role="checkbox" aria-checked="${i.done}" data-act="toggle" data-id="${i.id}" aria-label="${i.done ? 'Uncheck' : 'Check'} ${esc(i.text)}">${I.check}</button>
       ${pic(i.text)}
-      <span class="it-text">${esc(i.text)}<span class="it-meta">${i.done ? `${esc(nameOf(i.doneBy))} checked it` : `added by ${esc(nameOf(i.createdBy))}`}</span></span>
+      <span class="it-text">${esc(i.text)}<span class="it-meta">${i.done ? `${esc(nameOf(i.doneBy))} checked it ${esc(when(i.doneAt))}` : `added by ${esc(nameOf(i.createdBy))}`}</span></span>
       ${av(i.done ? i.doneBy : i.createdBy, true)}
       <button class="x" data-act="del" data-id="${i.id}" aria-label="Remove ${esc(i.text)}">${I.x}</button>
     </li>`;
@@ -228,18 +238,21 @@
 
   function home() {
     const imp = openItems('important'), impDone = doneItems('important'), recent = impDone.filter(i => (i.doneAt || 0) > now() - 864e5).slice(0, 5), dated = datedLists(), lists = plainLists();
-    const datedTiles = dated.map(l => { const n = openItems(l.id).length, isToday = l.date === today();
+    const tileCount = (n, d) => n ? `${n}<small>left</small>` : d ? `${d}<small>all done</small>` : `0<small>empty</small>`;
+    const tileSub = (n, d) => (n + d) ? `${n + d} item${n + d === 1 ? '' : 's'}${d ? `, ${d} done` : ''}` : 'No items yet';
+    const datedTiles = dated.map(l => { const n = openItems(l.id).length, dn = doneItems(l.id).length, isToday = l.date === today();
       return `<li><a class="tile" href="#/list/${l.id}"><span class="date${isToday ? ' today' : ''}"><b>${parseYmd(l.date).getDate()}</b><small>${esc(dayName(l.date))}</small></span>
-        <span class="t-main"><strong>${esc(l.title)}</strong><span>${l.date < today() ? 'Past, ' : ''}${esc(parseYmd(l.date).toLocaleDateString(undefined, { month: 'long' }))}</span></span>
-        <span class="t-count">${n}<small>${n ? 'left' : listItems(l.id).length ? 'done' : 'empty'}</small></span></a></li>`; }).join('');
-    const listTiles = lists.map(l => { const n = openItems(l.id).length;
-      return `<li><a class="tile" href="#/list/${l.id}"><span class="glyph">${I.list}</span><span class="t-main"><strong>${esc(l.title)}</strong><span>${n ? `${n} to do` : 'All done'}</span></span></a></li>`; }).join('');
+        <span class="t-main"><strong>${esc(l.title)}</strong><span>${l.date < today() ? 'Past, ' : ''}${esc(parseYmd(l.date).toLocaleDateString(undefined, { month: 'long' }))}, ${tileSub(n, dn)}</span></span>
+        <span class="t-count">${tileCount(n, dn)}</span></a></li>`; }).join('');
+    const listTiles = lists.map(l => { const n = openItems(l.id).length, dn = doneItems(l.id).length;
+      return `<li><a class="tile" href="#/list/${l.id}"><span class="glyph">${I.list}</span><span class="t-main"><strong>${esc(l.title)}</strong><span>${tileSub(n, dn)}</span></span><span class="t-count">${tileCount(n, dn)}</span></a></li>`; }).join('');
     return `
       <section class="note" aria-labelledby="imp-h">
         <div class="sec" style="margin:0"><h2 id="imp-h">Important</h2><a class="link" href="#/important">Open</a></div>
         <p class="muted">Pinned for both of you.</p>
-        ${imp.length || recent.length ? `<ul class="items">${imp.map(i => itemRow(i, true)).join('')}${recent.map(i => itemRow(i, true)).join('')}</ul>` : `<p class="empty-line">Nothing urgent. Add what neither of you should forget.</p>`}
-        ${impDone.length > recent.length ? `<p style="margin-top:var(--space-xs)"><a class="link" href="#/important">See all ${impDone.length} done</a></p>` : ''}
+        ${imp.length ? `<ul class="items">${imp.map(i => itemRow(i, true)).join('')}</ul>` : `<p class="empty-line">${impDone.length ? 'All done. Nice.' : 'Nothing urgent. Add what neither of you should forget.'}</p>`}
+        ${recent.length ? `<details class="donebox" data-box="imp"${openBox.has('imp') ? ' open' : ''}><summary>Done today (${recent.length})</summary><ul class="items">${recent.map(i => itemRow(i, true)).join('')}</ul>
+          ${impDone.length > recent.length ? `<p><a class="link" href="#/important">See all ${impDone.length} done</a></p>` : ''}</details>` : impDone.length ? `<p class="muted" style="margin-top:var(--space-xs)"><a class="link" href="#/important">See ${impDone.length} done</a></p>` : ''}
         ${addForm('important', 'Add something important')}
       </section>
 
@@ -285,8 +298,8 @@
         </div>` : ''}
       ${addForm(id, l.kind === 'dated' ? 'Add milk, eggs, coriander…' : 'Add an item')}
       ${open.length ? `<ul class="items">${open.map(i => itemRow(i)).join('')}</ul>` : `<p class="empty-line">${done.length ? 'Everything is checked off.' : 'No items yet. Add the first one above.'}</p>`}
-      ${done.length ? `<details class="donebox" open><summary>Done (${done.length})<button class="link" data-act="shelvedone" data-id="${id}">Shelve them</button></summary>
-        <ul class="items">${done.map(i => itemRow(i)).join('')}</ul></details>` : ''}
+      ${done.length ? `<details class="donebox" data-box="${id}"${openBox.has(id) ? ' open' : ''}><summary>Done (${done.length})</summary>
+        <ul class="items">${done.map(i => itemRow(i)).join('')}</ul><p style="margin-top:var(--space-sm)"><button class="link" data-act="shelvedone" data-id="${id}">Move these to the shelf</button></p></details>` : ''}
       ${datalist()}`;
   }
   function shelf() {
@@ -399,7 +412,7 @@
     else if (a === 'dellist') { ui.menu = false; deleteList(id); }
     else if (a === 'launch') { ls.setItem('tandem:launch', id); ui.menu = false; render(); toast('Tandem will open this list on this phone'); }
     else if (a === 'setlaunch') { ls.setItem('tandem:launch', b.dataset.v); render(); }
-    else if (a === 'shelvedone') { e.preventDefault(); shelveDone(id); }
+    else if (a === 'shelvedone') shelveDone(id);
     else if (a === 'again') { const it = doc.items[id]; const target = doc.lists[it.listId] && !doc.lists[it.listId].deleted && !doc.lists[it.listId].archived ? it.listId : 'important'; addItem(target, it.text); toast(`Added “${it.text}” to ${doc.lists[target].title}`); }
     else if (a === 'lock') lock();
     else if (a === 'forget') { if (confirm('Remove Tandem’s saved token and PINs from this phone? Your lists stay safe on GitHub.')) { ['tandem:vault', 'tandem:device', 'tandem:doc', 'tandem:meta'].forEach(k => ls.removeItem(k)); doc = blank(); meta = { sha: null, dirty: false }; lock(); } }

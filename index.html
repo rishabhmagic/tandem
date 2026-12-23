@@ -83,7 +83,6 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 800; letter-spacing:
 .note .input:focus-visible, .note :is(.btn, .link, .chk, .x):focus-visible { outline-color: var(--color-card-ink); }
 .note .items li { border-color: color-mix(in oklab, var(--color-card-ink) 12%, var(--color-card)); }
 .note .chk { border-color: var(--color-card-ink); }
-.note .chk[aria-checked="true"] { background: var(--color-card-ink); color: var(--color-card); }
 .note .it-text { color: var(--color-card-ink); }
 .note .done .it-text { color: color-mix(in oklab, var(--color-card-ink) 45%, var(--color-card)); }
 .note .x { color: color-mix(in oklab, var(--color-card-ink) 50%, var(--color-card)); }
@@ -146,6 +145,10 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 800; letter-spacing:
 .head .sub { display: block; margin-top: var(--space-2xs); font: 700 var(--text-sm) var(--font-body); color: var(--color-ink-2); }
 .back { margin-left: calc(-1 * var(--space-sm)); }
 details.donebox { margin-top: var(--space-lg); }
+details.donebox > summary::after { content: "Show"; margin-left: auto; padding-left: var(--space-md); font-weight: 700; text-decoration: underline; text-decoration-color: var(--color-rule); text-underline-offset: 0.25em; }
+details.donebox[open] > summary::after { content: "Hide"; }
+.note details.donebox { margin-top: var(--space-sm); }
+.note details.donebox > summary { color: color-mix(in oklab, var(--color-card-ink) 70%, var(--color-card)); }
 details.donebox > summary { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); cursor: pointer; list-style: none; font: 700 var(--text-sm) var(--font-body); color: var(--color-ink-2); }
 details.donebox > summary::-webkit-details-marker { display: none; }
 details.donebox > summary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
