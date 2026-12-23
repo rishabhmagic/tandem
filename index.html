@@ -105,6 +105,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 800; letter-spacing:
 .note .pic { background: color-mix(in oklab, var(--color-card-ink) 7%, var(--color-card)); }
 .note .pic.none { color: var(--color-card-ink); }
 .done .pic { opacity: 0.55; }
+.it-text[data-act] { cursor: text; }
+.it-text[data-act]:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; border-radius: 4px; }
 .it-text { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 700 var(--text-md)/1.35 var(--font-body); color: var(--color-ink); padding-block: var(--space-xs); }
 .it-meta { display: inline-block; width: 100%; text-decoration: none; font: 500 var(--text-xs) var(--font-body); color: var(--color-muted); }
 .note .it-meta { color: color-mix(in oklab, var(--color-card-ink) 55%, var(--color-card)); }

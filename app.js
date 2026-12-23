@@ -201,7 +201,7 @@
   const itemRow = (i, inNote) => `<li class="${i.done ? 'done' : ''}">
       <button class="chk" role="checkbox" aria-checked="${i.done}" data-act="toggle" data-id="${i.id}" aria-label="${i.done ? 'Uncheck' : 'Check'} ${esc(i.text)}">${I.check}</button>
       ${pic(i.text)}
-      <span class="it-text">${esc(i.text)}<span class="it-meta">${i.done ? `${esc(nameOf(i.doneBy))} checked it ${esc(when(i.doneAt))}` : `added by ${esc(nameOf(i.createdBy))}`}</span></span>
+      <span class="it-text" data-act="rename" data-id="${i.id}" role="button" tabindex="0" title="Tap to edit">${esc(i.text)}<span class="it-meta">${i.done ? `${esc(nameOf(i.doneBy))} checked it ${esc(when(i.doneAt))}` : `added by ${esc(nameOf(i.createdBy))}`}</span></span>
       ${av(i.done ? i.doneBy : i.createdBy, true)}
       <button class="x" data-act="del" data-id="${i.id}" aria-label="Remove ${esc(i.text)}">${I.x}</button>
     </li>`;
@@ -358,6 +358,7 @@
     const id = b.dataset.id, a = b.dataset.act;
     if (a === 'toggle') toggleItem(id);
     else if (a === 'del') deleteItem(id);
+    else if (a === 'rename') { const it = doc.items[id]; const t = prompt('Edit item', it.text); if (t !== null && t.trim() && t.trim() !== it.text) mutate(d => { d.items[id].text = t.trim().slice(0, 200); d.items[id].updated = now(); }); }
     else if (a === 'newlist') { ui.newList = !ui.newList; render(); if (ui.newList) $app.querySelector('[name="title"]').focus(); }
     else if (a === 'kind') { ui.newKind = b.dataset.kind; render(); }
     else if (a === 'menu') { ui.menu = !ui.menu; render(); }
