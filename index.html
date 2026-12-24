@@ -6,17 +6,15 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Tandem</title>
 <meta name="description" content="Shared lists for two.">
-<meta name="theme-color" content="#1f6b45">
+<meta name="theme-color" content="#f6f6f4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tandem">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@700;800&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="fonts/public-sans.css">
 <style>
 /* Hallmark · shape: app screen · genre: playful · theme: Squeeze (deal 1/3, seed shared-checklist-app-couple-f2bc·d4ac79d9·2026-12-23·r1)
  * nav: a top bar with the wordmark, who is signed in and sync state; views by hash route · signature: the fridge note, the pinned Important list on the one warm-white card, checkable in place · states: locked, setup, loading, empty, error, full, offline
@@ -172,6 +170,26 @@ details.donebox > summary:focus-visible { outline: 3px solid var(--color-focus);
 .toast { position: fixed; left: 50%; bottom: calc(var(--space-lg) + var(--safe-b)); z-index: var(--z-toast); display: flex; align-items: center; gap: var(--space-md); max-width: calc(100% - 32px); padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-lg); border-radius: var(--radius-control); background: var(--color-card); color: var(--color-card-ink); box-shadow: var(--shadow-card); font: 700 var(--text-sm) var(--font-body); transform: translateX(-50%); }
 .toast .btn { min-height: 36px; }
 
+/* light pass: black and white like Stash, green only for done */
+.bar { background: color-mix(in oklab, var(--color-paper) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-rule); }
+.tile { background: var(--color-paper-2); border: 1px solid var(--color-rule); }
+.tile:hover { background: var(--color-paper-2); border-color: var(--color-ink); }
+.glyph { background: var(--color-ink); } .glyph svg { color: var(--color-paper-2); }
+.chk[aria-checked="true"]::before { background: var(--color-success); border-color: var(--color-success); }
+.chk[aria-checked="true"] { color: var(--color-paper-2); }
+.note .chk[aria-checked="true"]::before { background: oklch(72% 0.13 150); border-color: oklch(72% 0.13 150); }
+.note .chk[aria-checked="true"] { color: var(--color-card); }
+.av.b { background: var(--color-paper-3); color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+.note .av.b { background: transparent; color: var(--color-card-ink); box-shadow: inset 0 0 0 1.5px var(--color-card-ink); }
+.note .av.a { background: var(--color-card-ink); color: var(--color-card); }
+.input { border-width: 1px; background: var(--color-paper-2); border-color: color-mix(in oklab, var(--color-ink) 22%, var(--color-paper)); }
+.panel, .menu { background: var(--color-paper-2); border: 1px solid var(--color-rule); }
+.chip { border-width: 1px; }
+.btn.ghost { border-width: 1px; }
+.err, .sync[data-s="error"], .sync[data-s="offline"] { color: var(--color-error); }
+.skel { background: var(--color-paper-3); }
+.note .btn { background: var(--color-card-ink); color: var(--color-card); }
+.note .btn:hover { background: oklch(88% 0.003 90); }
 @media (prefers-reduced-motion: reduce) { .tile:active, .btn:active { transform: none; } }
 </style>
 </head>

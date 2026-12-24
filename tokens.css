@@ -8,13 +8,13 @@
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(41% 0.100 154); --color-paper-2: oklch(47% 0.105 154); --color-paper-3: oklch(34% 0.090 156);
-  --color-ink: oklch(99% 0.005 90); --color-ink-2: oklch(94% 0.020 120); --color-muted: oklch(90% 0.030 150); --color-rule: oklch(55% 0.100 154);
-  --color-accent: oklch(90% 0.13 98); --color-accent-2: oklch(84% 0.15 96); --color-accent-ink: oklch(27% 0.07 150); --color-focus: oklch(96% 0.06 98);
-  --color-card: oklch(97% 0.012 85); --color-card-ink: oklch(24% 0.05 160);
-  --font-display: "Gabarito", ui-sans-serif, system-ui, sans-serif; --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --color-paper: oklch(97% 0.003 90); --color-paper-2: oklch(100% 0 0); --color-paper-3: oklch(94% 0.004 90);
+  --color-ink: oklch(18% 0.005 90); --color-ink-2: oklch(34% 0.006 90); --color-muted: oklch(48% 0.008 90); --color-rule: oklch(88% 0.005 90);
+  --color-accent: oklch(18% 0.005 90); --color-accent-2: oklch(32% 0.006 90); --color-accent-ink: oklch(99% 0.002 90); --color-focus: oklch(18% 0.005 90);
+  --color-card: oklch(18% 0.005 90); --color-card-ink: oklch(98% 0.002 90);
+  --font-display: "Public Sans", ui-sans-serif, system-ui, sans-serif; --font-body: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-display);
-  --radius-card: 24px; --radius-control: 16px; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 2px;
-  --shadow-card: 0 14px 32px -16px oklch(22% 0.05 160 / 0.5);
-  --tracking-display: -0.025em; --display-weight: 800;
+  --radius-card: 20px; --radius-control: 12px; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 2px;
+  --shadow-card: none;
+  --tracking-display: -0.025em; --display-weight: 700;
 }
